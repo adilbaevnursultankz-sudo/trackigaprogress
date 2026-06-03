@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ИГА Тренажёр</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --white: #ffffff;
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --primary-hover: #1d4ed8;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --border: #e2e8f0;
+    --card-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ===== LAYOUT ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  /* ===== TYPOGRAPHY ===== */
+  .page-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* ===== BUTTONS ===== */
+  button {
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-gray { background: #f1f5f9; color: var(--text-secondary); border: 1px solid var(--border); }
+  .btn-gray:hover { background: #e2e8f0; }
+  .btn-full { width: 100%; justify-content: center; padding: 12px; font-size: 0.9rem; }
+
+  /* ===== FLEX HELPERS ===== */
+  .flex { display: flex; align-items: center; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .flex-center { display: flex; align-items: center; justify-content: center; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+
+  /* ===== STATS ===== */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .stat-box {
+    flex: 1;
+    min-width: 100px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .stat-lbl { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+
+  /* ===== IMPORT TEXTAREA ===== */
+  textarea {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    resize: vertical;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  /* ===== RANGE INPUT ===== */
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .range-row input[type=number] {
+    width: 70px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .range-row input[type=number]:focus { outline: 2px solid var(--primary); }
+
+  /* ===== EXAM HEADER ===== */
+  .exam-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .exam-header-left { display: flex; align-items: center; gap: 12px; }
+  .exam-progress-text { font-size: 0.85rem; color: var(--text-secondary); }
+
+  .timer-badge {
+    background: #1e293b;
+    color: #facc15;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-badge.warning { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{ opacity:1 } 50%{ opacity:0.7 } }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 20px;
+    margin: 14px 16px 8px;
+  }
+  .question-num {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .question-text {
+    font-size: 0.97rem;
+    line-height: 1.6;
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+  .question-text::-webkit-scrollbar { width: 4px; }
+  .question-text::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ===== OPTIONS ===== */
+  .options-list { display: flex; flex-direction: column; gap: 8px; }
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.12s;
+    background: #f8fafc;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .option-item:hover { border-color: var(--primary); background: var(--primary-light); }
+  .option-item.selected { border-color: var(--primary); background: var(--primary-light); }
+  .option-item.correct { border-color: var(--success); background: var(--success-light) !important; }
+  .option-item.wrong { border-color: var(--danger); background: var(--danger-light) !important; }
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+  .option-item.selected .option-letter { background: var(--primary); color: #fff; }
+  .option-item.correct .option-letter { background: var(--success); color: #fff; }
+  .option-item.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  /* ===== NAVIGATION ===== */
+  .exam-nav-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 14px 16px;
+    margin: 0 16px 16px;
+  }
+  .nav-btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  .nav-btn-row-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ===== CIRCLES ===== */
+  .circles-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    max-height: 140px;
+    overflow-y: auto;
+    padding: 4px 2px;
+  }
+  .circles-wrap::-webkit-scrollbar { width: 4px; }
+  .circles-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .q-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    color: var(--text-secondary);
+    user-select: none;
+  }
+  .q-circle:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .q-circle.current { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .q-circle.answered { background: var(--success); border-color: var(--success); color: #fff; }
+  .q-circle.current.answered { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.3); }
+
+  /* ===== FINISH BUTTON ===== */
+  .finish-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px 16px;
+  }
+
+  /* ===== RESULTS ===== */
+  .results-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+  .score-big {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+  .score-fraction { font-size: 2.8rem; font-weight: 800; color: var(--text); }
+  .score-pct { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+  .score-pct.pass { color: var(--success); }
+  .score-pct.fail { color: var(--danger); }
+  .score-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 10px;
+  }
+
+  .results-filter-row {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .result-item {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    font-size: 0.85rem;
+  }
+  .result-item:last-child { border-bottom: none; }
+  .result-item.correct-row { border-left: 4px solid var(--success); }
+  .result-item.wrong-row { border-left: 4px solid var(--danger); }
+  .result-q-text { font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+  .result-answers { display: flex; flex-direction: column; gap: 4px; }
+  .answer-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .answer-tag.your-correct { background: var(--success-light); color: var(--success); }
+  .answer-tag.your-wrong { background: var(--danger-light); color: var(--danger); }
+  .answer-tag.correct-ans { background: var(--success-light); color: var(--success); }
+  .answer-tag.unanswered { background: var(--warning-light); color: var(--warning); }
+
+  /* ===== SPACED REPETITION ===== */
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 9px 12px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: #f8fafc;
+    transition: 0.15s;
+    border: none;
+    border-radius: 0;
+  }
+  .mode-tab:hover { background: var(--primary-light); color: var(--primary); }
+  .mode-tab.active { background: var(--primary); color: #fff; }
+
+  /* ===== STUDY CARD ===== */
+  .study-wrapper { padding: 0 16px; }
+  .study-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .study-answer-reveal {
+    background: var(--primary-light);
+    border: 1.5px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 0.9rem;
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 9999;
+    transition: transform 0.3s;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+  .modal-body { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+  .badge-green { background: var(--success-light); color: var(--success); }
+  .badge-red { background: var(--danger-light); color: var(--danger); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 100px;
+    transition: width 0.3s;
+  }
+  .progress-bar-fill.green { background: var(--success); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .question-text { font-size: 0.9rem; max-height: 160px; }
+    .timer-badge { font-size: 0.9rem; padding: 6px 10px; }
+    .q-circle { width: 30px; height: 30px; font-size: 0.65rem; }
+    .score-fraction { font-size: 2rem; }
+  }
+
+  /* ===== DIVIDER ===== */
+  hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* ===== SCROLLBAR GLOBAL ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== MAIN SCREEN ==================== -->
+<div id="mainScreen" class="screen active">
+  <div style="background:var(--white); border-bottom:1px solid var(--border); padding:12px 16px; position:sticky; top:0; z-index:50;">
+    <div class="flex-between">
+      <span class="page-title">📚 ИГА Тренажёр</span>
+      <div class="flex gap-8">
+        <button class="btn-outline btn-gray" id="exportBtn">📤 Экспорт</button>
+        <button class="btn-outline btn-gray" id="importFileBtn">📥 Импорт</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Статистика -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="totalCount">0</div>
+        <div class="stat-lbl">Всего вопросов</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="todayCount" style="color:#d97706">0</div>
+        <div class="stat-lbl">Сегодня к повтору</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="masteredCount" style="color:#16a34a">0</div>
+        <div class="stat-lbl">Освоено</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="examReadyCount">0</div>
+        <div class="stat-lbl">Готово к экзамену</div>
+      </div>
+    </div>
+
+    <!-- Режим -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-tab="exam">📝 Экзамен</button>
+      <button class="mode-tab" data-tab="study">🧠 Обучение</button>
+      <button class="mode-tab" data-tab="import">📥 Импорт</button>
+      <button class="mode-tab" data-tab="history">📊 История</button>
+    </div>
+
+    <!-- ТАБЛИЦА ЭКЗАМЕНА -->
+    <div id="tab-exam">
+      <div class="card">
+        <div class="section-title">🎓 Симуляция экзамена (ИГА)</div>
+        <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px; line-height:1.6;">
+          • 100 случайных вопросов из всей базы<br>
+          • Таймер: 2:30:00 (150 минут)<br>
+          • Навигация по кружкам внизу страницы<br>
+          • В конце — полный разбор с ошибками
+        </div>
+        <button class="btn-danger btn-full" id="startExamBtn">📝 НАЧАТЬ ЭКЗАМЕН</button>
+      </div>
+      <div class="card" style="margin-top:0;">
+        <div class="section-title">⚠️ Опасная зона</div>
+        <button class="btn-gray btn-full" id="resetBtn" style="color:var(--danger); border-color:var(--danger);">🗑 Сбросить весь прогресс</button>
+      </div>
+    </div>
+
+    <!-- ТАБЛИЦА ОБУЧЕНИЯ -->
+    <div id="tab-study" style="display:none;">
+      <div class="card">
+        <div class="section-title">🧠 Режим обучения (Интервальные повторения)</div>
+        <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px; line-height:1.6;">
+          • Правильный ответ → повтор через 3 дня<br>
+          • Неправильный ответ → повтор сегодня<br>
+          • Прогресс сохраняется автоматически
+        </div>
+        <button class="btn-primary btn-full" id="startStudyTodayBtn">📖 Учить сегодняшние (<span id="todayCountBtn">0</span>)</button>
+        <div style="margin-top: 10px;">
+          <div class="section-title" style="margin-bottom:8px; margin-top:4px;">По диапазону номеров</div>
+          <div class="range-row">
+            <span class="label">С вопроса №</span>
+            <input type="number" id="rangeFrom" value="1" min="1">
+            <span class="label">по №</span>
+            <input type="number" id="rangeTo" value="100" min="1">
+            <button class="btn-outline" id="startStudyRangeBtn">Начать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ТАБЛИЦА ИСТОРИИ -->
+    <div id="tab-history" style="display:none;">
+      <div class="card">
+        <div class="section-title">📊 История экзаменов</div>
+        <div id="historyList"><div style="text-align:center;color:var(--text-secondary);padding:20px 0;">Ещё нет пройденных экзаменов</div></div>
+      </div>
+    </div>
+
+    <!-- ТАБЛИЦА ИМПОРТА -->
+    <div id="tab-import" style="display:none;">
+      <div class="card">
+        <div class="section-title">📥 Добавить вопросы</div>
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:8px;">
+          Формат: каждый вопрос начинается с <b>?</b>, правильный ответ с <b>+</b>, неправильные с <b>-</b>
+        </div>
+        <textarea id="questionInput" rows="7" placeholder="?Текст вопроса&#10;+правильный ответ&#10;-неправильный вариант 1&#10;-неправильный вариант 2&#10;&#10;?Второй вопрос..."></textarea>
+        <button class="btn-primary" id="importTextBtn">➕ Импортировать в базу</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== EXAM SCREEN ==================== -->
+<div id="examScreen" class="screen">
+  <!-- Header -->
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <button class="btn-gray" id="exitExamBtn" style="padding:7px 12px; font-size:0.8rem;">← Выйти</button>
+      <span class="exam-progress-text">Вопрос <b id="examProgressCur">1</b> / <b id="examProgressTotal">100</b></span>
+    </div>
+    <div class="timer-badge" id="timerDisplay">2:30:00</div>
+    <button class="btn-danger" id="finishExamBtn" style="padding:7px 14px; font-size:0.8rem;">Завершить</button>
+  </div>
+
+  <!-- Progress bar -->
+  <div style="padding:0 16px; margin-top:10px;">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="examProgressBar" style="width:1%"></div>
+    </div>
+  </div>
+
+  <!-- Question -->
+  <div class="question-card" id="questionCard">
+    <div class="question-num" id="questionNum">Вопрос 1 из 100</div>
+    <div class="question-text" id="questionText">Загрузка...</div>
+    <div class="options-list" id="optionsList"></div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="exam-nav-card">
+    <div class="nav-btn-row">
+      <button class="btn-outline" id="prevBtn">◀ Назад</button>
+      <span style="font-size:0.78rem; color:var(--text-secondary);" id="answeredCount">Отвечено: 0 / 100</span>
+      <button class="btn-outline" id="nextBtn">Вперёд ▶</button>
+    </div>
+    <div class="circles-wrap" id="circlesContainer"></div>
+  </div>
+</div>
+
+<!-- ==================== RESULTS SCREEN ==================== -->
+<div id="resultsScreen" class="screen">
+  <div class="results-header flex-between">
+    <span class="page-title">📊 Результаты экзамена</span>
+    <button class="btn-gray" id="closeResultsBtn">✕ Закрыть</button>
+  </div>
+
+  <div class="container" style="padding-top:0; padding-bottom:80px;">
+    <!-- Score -->
+    <div class="card" style="margin-top:14px;">
+      <div class="score-big">
+        <div class="score-fraction" id="resFraction">0 / 100</div>
+        <div class="score-pct" id="resPct">0%</div>
+        <div><span class="score-time" id="resTime">⏱️ Время: —</span></div>
+      </div>
+    </div>
+
+    <!-- Filter buttons -->
+    <div class="results-filter-row">
+      <button class="btn-primary" id="filterAll">Все вопросы</button>
+      <button class="btn-gray" id="filterErrors">❌ Только ошибки</button>
+      <button class="btn-gray" id="filterCorrect">✅ Правильные</button>
+    </div>
+
+    <!-- Results list -->
+    <div id="resultsList" style="background:var(--white); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--card-shadow); overflow:hidden;"></div>
+  </div>
+
+  <!-- Bottom action bar -->
+  <div style="position:fixed; bottom:0; left:0; right:0; background:var(--white); border-top:1px solid var(--border); padding:12px 16px; display:flex; gap:10px; z-index:50;">
+    <button class="btn-gray" id="backToMainBtn" style="flex:1; justify-content:center;">🏠 На главную</button>
+    <button class="btn-danger" id="newExamBtn" style="flex:1; justify-content:center;">🔄 Новый экзамен</button>
+  </div>
+</div>
+
+<!-- ==================== STUDY SCREEN ==================== -->
+<div id="studyScreen" class="screen">
+  <div class="exam-header">
+    <button class="btn-gray" id="exitStudyBtn">← Выйти</button>
+    <span class="exam-progress-text">Обучение: <b id="studyProgressCur">1</b> / <b id="studyProgressTotal">?</b></span>
+    <span class="badge badge-blue" id="studyModeBadge">Обучение</span>
+  </div>
+
+  <div class="study-wrapper" style="margin-top:14px;">
+    <div class="study-card" id="studyCard">
+      <div class="question-num" id="studyQNum">Вопрос 1</div>
+      <div class="question-text" id="studyQText">Загрузка...</div>
+      <div class="options-list" id="studyOptions"></div>
+    </div>
+
+    <div id="studyFeedback" style="display:none; margin-bottom:14px;">
+      <div id="studyFeedbackBox" style="border-radius:10px; padding:14px; font-size:0.88rem; line-height:1.5;"></div>
+      <div style="display:flex; gap:10px; margin-top:10px; justify-content:center;">
+        <button class="btn-primary" id="studyNextBtn">Следующий →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL ==================== -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Подтвердите</div>
+    <div class="modal-body" id="modalBody">Вы уверены?</div>
+    <div class="modal-actions">
+      <button class="btn-gray" id="modalCancelBtn">Отмена</button>
+      <button class="btn-danger" id="modalConfirmBtn">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA & STORAGE
+// ============================================================
+let allQuestions = [];
+let examQuestions = [];
+let examAnswers = [];
+let examCurrentIndex = 0;
+let examTimer = null;
+let examTimeLeft = 150 * 60;
+let examActive = false;
+
+let studyQueue = [];
+let studyIndex = 0;
+let studyAnswered = false;
+
+const STORAGE_KEY = 'iga_v2_questions';
+const HISTORY_KEY  = 'iga_v2_history';
+let examHistory = [];
+let examCounter = 0;
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allQuestions)); } catch(e) {}
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      allQuestions = JSON.parse(raw);
+      allQuestions.forEach(q => {
+        if (!q.options || !Array.isArray(q.options)) q.options = [q.correct];
+        if (!q.nextReview) q.nextReview = null;
+        if (!q.correctStreak) q.correctStreak = 0;
+      });
+    }
+  } catch(e) { allQuestions = []; }
+  try {
+    const rh = localStorage.getItem(HISTORY_KEY);
+    if (rh) { examHistory = JSON.parse(rh); examCounter = examHistory.length; }
+  } catch(e) { examHistory = []; }
+  updateStats();
+}
+
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(examHistory)); } catch(e) {}
+}
+
+// ============================================================
+//  STATS
+// ============================================================
+function updateStats() {
+  const total = allQuestions.length;
+  const today = todayStr();
+  const todayDue = allQuestions.filter(q => !q.nextReview || q.nextReview <= today).length;
+  const mastered = allQuestions.filter(q => q.correctStreak >= 3).length;
+  const examReady = total >= 100 ? total : 0;
+
+  document.getElementById('totalCount').innerText = total;
+  document.getElementById('todayCount').innerText = todayDue;
+  document.getElementById('masteredCount').innerText = mastered;
+  document.getElementById('examReadyCount').innerText = examReady;
+  document.getElementById('todayCountBtn').innerText = todayDue;
+  document.getElementById('rangeTo').value = total || 100;
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// ============================================================
+//  PARSE QUESTIONS
+// ============================================================
+function parseQuestions(raw) {
+  const lines = raw.split(/\r?\n/);
+  const result = [];
+  let maxId = allQuestions.length > 0 ? Math.max(...allQuestions.map(q => q.id || 0), 0) : 0;
+  let cur = null;
+
+  for (let line of lines) {
+    line = line.trim();
+    if (!line) continue;
+    if (line.startsWith('?')) {
+      if (cur && cur.options.length >= 2 && cur.correct) result.push(cur);
+      cur = { id: ++maxId, text: line.slice(1).trim(), correct: '', options: [], nextReview: null, correctStreak: 0 };
+    } else if (cur && line.startsWith('+')) {
+      cur.correct = line.slice(1).trim();
+      cur.options.push(cur.correct);
+    } else if (cur && line.startsWith('-')) {
+      cur.options.push(line.slice(1).trim());
+    }
+  }
+  if (cur && cur.options.length >= 2 && cur.correct) result.push(cur);
+  return result;
+}
+
+function importQuestions(raw) {
+  const parsed = parseQuestions(raw);
+  allQuestions = parsed;
+  saveData();
+  updateStats();
+  showToast(`✅ Импортировано ${parsed.length} вопросов`);
+  document.getElementById('questionInput').value = '';
+}
+
+// ============================================================
+//  TABS (MAIN SCREEN)
+// ============================================================
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const name = tab.dataset.tab;
+    if (name === 'history') renderHistory();
+    ['exam','study','import','history'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+    });
+  });
+});
+
+// ============================================================
+//  EXAM
+// ============================================================
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startExam() {
+  if (allQuestions.length < 100) {
+    showToast(`⚠️ Нужно минимум 100 вопросов. Сейчас: ${allQuestions.length}`);
+    return;
+  }
+  examQuestions = shuffleArray(allQuestions).slice(0, 100);
+  examAnswers = examQuestions.map(q => ({ selected: null, isCorrect: false, correctAnswer: q.correct, shuffledOpts: null }));
+  // Pre-shuffle options for consistency
+  examAnswers.forEach((a, i) => {
+    a.shuffledOpts = shuffleArray(examQuestions[i].options);
+  });
+
+  examCurrentIndex = 0;
+  examTimeLeft = 150 * 60;
+  examActive = true;
+
+  showScreen('examScreen');
+  updateTimerDisplay();
+  if (examTimer) clearInterval(examTimer);
+  examTimer = setInterval(() => {
+    if (examTimeLeft <= 0) { clearInterval(examTimer); finishExam(); return; }
+    examTimeLeft--;
+    updateTimerDisplay();
+    if (examTimeLeft === 300) showToast('⚠️ Осталось 5 минут!');
+  }, 1000);
+
+  renderExamQuestion();
+  renderCircles();
+}
+
+const LETTERS = ['A','B','C','D','E','F'];
+
+function renderExamQuestion() {
+  const q = examQuestions[examCurrentIndex];
+  const a = examAnswers[examCurrentIndex];
+  const opts = a.shuffledOpts || q.options;
+
+  document.getElementById('questionNum').textContent = `Вопрос ${examCurrentIndex + 1} из ${examQuestions.length}`;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('examProgressCur').textContent = examCurrentIndex + 1;
+  document.getElementById('examProgressTotal').textContent = examQuestions.length;
+
+  const pct = ((examCurrentIndex + 1) / examQuestions.length) * 100;
+  document.getElementById('examProgressBar').style.width = pct + '%';
+
+  const answered = examAnswers.filter(ans => ans.selected !== null).length;
+  document.getElementById('answeredCount').textContent = `Отвечено: ${answered} / ${examQuestions.length}`;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  opts.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option-item' + (a.selected === opt ? ' selected' : '');
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${escHtml(opt)}</span>`;
+    div.addEventListener('click', () => {
+      examAnswers[examCurrentIndex].selected = opt;
+      examAnswers[examCurrentIndex].isCorrect = (opt === q.correct);
+      examAnswers[examCurrentIndex].correctAnswer = q.correct;
+      renderExamQuestion();
+      renderCircles();
+    });
+    list.appendChild(div);
+  });
+}
+
+function renderCircles() {
+  const c = document.getElementById('circlesContainer');
+  c.innerHTML = '';
+  examQuestions.forEach((_, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-circle'
+      + (i === examCurrentIndex ? ' current' : '')
+      + (examAnswers[i].selected !== null ? ' answered' : '');
+    div.textContent = i + 1;
+    div.addEventListener('click', () => { examCurrentIndex = i; renderExamQuestion(); renderCircles(); });
+    c.appendChild(div);
+  });
+  // scroll current circle into view
+  const currentEl = c.children[examCurrentIndex];
+  if (currentEl) currentEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(examTimeLeft / 3600);
+  const m = Math.floor((examTimeLeft % 3600) / 60);
+  const s = examTimeLeft % 60;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (examTimeLeft <= 300) el.classList.add('warning'); else el.classList.remove('warning');
+}
+
+function finishExam() {
+  if (examTimer) clearInterval(examTimer);
+  examActive = false;
+
+  const correct = examAnswers.filter(a => a.isCorrect).length;
+  const total = examQuestions.length;
+  const pct = Math.round((correct / total) * 100);
+  const timeUsed = 150 * 60 - examTimeLeft;
+  const mins = Math.floor(timeUsed / 60);
+  const secs = timeUsed % 60;
+
+  document.getElementById('resFraction').textContent = `${correct} / ${total}`;
+  const pctEl = document.getElementById('resPct');
+  pctEl.textContent = `${pct}%`;
+  pctEl.className = 'score-pct ' + (pct >= 70 ? 'pass' : 'fail');
+  document.getElementById('resTime').textContent = `⏱️ Время: ${mins} мин ${secs} сек`;
+
+  // ── Save to history ──
+  examCounter++;
+  examHistory.unshift({
+    n: examCounter,
+    date: new Date().toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    correct, total, pct,
+    timeSecs: 150 * 60 - examTimeLeft
+  });
+  if (examHistory.length > 100) examHistory.pop();
+  saveHistory();
+
+  renderResultsList('all');
+  showScreen('resultsScreen');
+
+  // Filter button active state
+  document.getElementById('filterAll').className = 'btn-primary';
+  document.getElementById('filterErrors').className = 'btn-gray';
+  document.getElementById('filterCorrect').className = 'btn-gray';
+}
+
+// filtered indices for modal navigation
+let _filteredIdx = [];
+
+function renderResultsList(filter) {
+  const list = document.getElementById('resultsList');
+  list.innerHTML = '';
+  _filteredIdx = [];
+
+  examQuestions.forEach((q, i) => {
+    const a = examAnswers[i];
+    if (filter === 'errors'  &&  a.isCorrect) return;
+    if (filter === 'correct' && !a.isCorrect) return;
+    _filteredIdx.push(i);
+  });
+
+  if (_filteredIdx.length === 0) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-secondary);">Нет вопросов в этой категории</div>';
+    return;
+  }
+
+  _filteredIdx.forEach((i, pos) => {
+    const q = examQuestions[i];
+    const a = examAnswers[i];
+    const isCorrect = a.isCorrect;
+    const isUnanswered = a.selected === null;
+
+    const div = document.createElement('div');
+    div.className = 'result-item ' + (isCorrect ? 'correct-row' : 'wrong-row');
+    div.style.cursor = 'pointer';
+
+    let answerHtml = '';
+    if (isUnanswered) {
+      answerHtml = `<span class="answer-tag unanswered">⚠️ Не отвечено</span><span class="answer-tag correct-ans">✅ ${escHtml(a.correctAnswer)}</span>`;
+    } else if (isCorrect) {
+      answerHtml = `<span class="answer-tag your-correct">✅ ${escHtml(a.selected)}</span>`;
+    } else {
+      answerHtml = `<span class="answer-tag your-wrong">❌ ${escHtml(a.selected)}</span><span class="answer-tag correct-ans">✅ ${escHtml(a.correctAnswer)}</span>`;
+    }
+
+    div.innerHTML = `
+      <div class="result-q-text">${i+1}. ${escHtml(q.text.length > 120 ? q.text.slice(0,120)+'…' : q.text)}</div>
+      <div class="result-answers">${answerHtml}</div>
+      <div style="font-size:0.72rem;color:var(--primary);margin-top:5px;">👆 Нажмите — просмотр полного вопроса</div>`;
+    div.addEventListener('click', () => openDetailModal(pos));
+    list.appendChild(div);
+  });
+}
+
+// ── Question detail modal ──────────────────────────────────────────────
+let _detailPos = 0;
+
+function openDetailModal(pos) {
+  _detailPos = pos;
+  renderDetailModal();
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function renderDetailModal() {
+  const i   = _filteredIdx[_detailPos];
+  const q   = examQuestions[i];
+  const a   = examAnswers[i];
+  const opts = a.shuffledOpts || q.options;
+
+  document.getElementById('dmNum').textContent  = `Вопрос ${i+1} из ${examQuestions.length}`;
+  document.getElementById('dmText').textContent = q.text;
+
+  const ol = document.getElementById('dmOptions');
+  ol.innerHTML = '';
+  opts.forEach((opt, idx) => {
+    const d = document.createElement('div');
+    let cls = 'option-item';
+    if (opt === q.correct)                   cls += ' correct';
+    else if (opt === a.selected && !a.isCorrect) cls += ' wrong';
+    d.className = cls;
+    d.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${escHtml(opt)}</span>`;
+    ol.appendChild(d);
+  });
+
+  document.getElementById('dmPrev').disabled = _detailPos === 0;
+  document.getElementById('dmNext').disabled = _detailPos === _filteredIdx.length - 1;
+  document.getElementById('dmCounter').textContent = `${_detailPos+1} / ${_filteredIdx.length}`;
+}
+
+// ── renderHistory ──────────────────────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!examHistory || examHistory.length === 0) {
+    el.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:20px 0;">Ещё нет пройденных экзаменов</div>';
+    return;
+  }
+  // Group by date (first 10 chars "dd.mm.yyyy")
+  const groups = {};
+  const order  = [];
+  examHistory.forEach(h => {
+    const day = h.date.slice(0, 10);
+    if (!groups[day]) { groups[day] = []; order.push(day); }
+    groups[day].push(h);
+  });
+  let html = '';
+  order.forEach(day => {
+    const exams  = groups[day];
+    const avgPct = Math.round(exams.reduce((s,h) => s+h.pct, 0) / exams.length);
+    const avgCol = avgPct >= 70 ? 'var(--success)' : 'var(--danger)';
+    html += `<div style="background:#f8fafc;border-radius:10px;padding:10px 14px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <b style="font-size:0.88rem;">📅 ${day}</b>
+        <span style="font-size:0.78rem;color:var(--text-secondary);">${exams.length} экз · ср. <b style="color:${avgCol}">${avgPct}%</b></span>
+      </div>`;
+    exams.forEach(h => {
+      const mins = Math.floor(h.timeSecs/60), secs = h.timeSecs % 60;
+      const col  = h.pct >= 70 ? 'var(--success)' : 'var(--danger)';
+      const time = h.date.slice(11);
+      html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--text-secondary);">${time} · #${h.n}</span>
+        <span style="font-weight:700;color:${col};">${h.pct}%</span>
+        <span style="font-size:0.78rem;color:var(--text-secondary);">${h.correct}/${h.total} · ${mins}м ${secs}с</span>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function exitExam() {
+  if (examTimer) clearInterval(examTimer);
+  examActive = false;
+  showScreen('mainScreen');
+}
+
+// ============================================================
+//  STUDY (SPACED REPETITION)
+// ============================================================
+function startStudy(queue) {
+  if (!queue || queue.length === 0) {
+    showToast('🎉 Нет вопросов для повторения сегодня!');
+    return;
+  }
+  studyQueue = shuffleArray(queue);
+  studyIndex = 0;
+  studyAnswered = false;
+  showScreen('studyScreen');
+  document.getElementById('studyProgressTotal').textContent = studyQueue.length;
+  renderStudyQuestion();
+}
+
+function startStudyToday() {
+  const today = todayStr();
+  const queue = allQuestions.filter(q => !q.nextReview || q.nextReview <= today);
+  startStudy(queue);
+}
+
+function startStudyRange() {
+  const from = parseInt(document.getElementById('rangeFrom').value) - 1;
+  const to = parseInt(document.getElementById('rangeTo').value);
+  const queue = allQuestions.slice(Math.max(0, from), Math.min(allQuestions.length, to));
+  if (queue.length === 0) { showToast('⚠️ Нет вопросов в этом диапазоне'); return; }
+  startStudy(queue);
+}
+
+function renderStudyQuestion() {
+  if (studyIndex >= studyQueue.length) {
+    showToast('🎉 Все вопросы пройдены!');
+    showScreen('mainScreen');
+    updateStats();
+    return;
+  }
+  studyAnswered = false;
+  const q = studyQueue[studyIndex];
+  const shuffled = shuffleArray(q.options);
+
+  document.getElementById('studyQNum').textContent = `Вопрос ${studyIndex + 1} из ${studyQueue.length}`;
+  document.getElementById('studyProgressCur').textContent = studyIndex + 1;
+  document.getElementById('studyQText').textContent = q.text;
+  document.getElementById('studyFeedback').style.display = 'none';
+
+  const list = document.getElementById('studyOptions');
+  list.innerHTML = '';
+  shuffled.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option-item';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${escHtml(opt)}</span>`;
+    div.addEventListener('click', () => {
+      if (studyAnswered) return;
+      studyAnswered = true;
+      const correct = opt === q.correct;
+      // Update spaced repetition
+      const today = todayStr();
+      if (correct) {
+        q.correctStreak = (q.correctStreak || 0) + 1;
+        const days = Math.min(3 * q.correctStreak, 21);
+        q.nextReview = addDays(today, days);
+      } else {
+        q.correctStreak = 0;
+        q.nextReview = today;
+      }
+      saveData();
+
+      // Visual feedback
+      list.querySelectorAll('.option-item').forEach((el, i) => {
+        if (shuffled[i] === q.correct) el.classList.add('correct');
+        else if (shuffled[i] === opt && !correct) el.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('studyFeedbackBox');
+      fb.style.background = correct ? 'var(--success-light)' : 'var(--danger-light)';
+      fb.style.border = `1.5px solid ${correct ? 'var(--success)' : 'var(--danger)'}`;
+      fb.style.borderRadius = '10px';
+      fb.style.color = correct ? 'var(--success)' : 'var(--danger)';
+      fb.innerHTML = correct
+        ? `<b>✅ Правильно!</b> Следующий показ через ${Math.min(3 * q.correctStreak, 21)} дней.`
+        : `<b>❌ Неправильно.</b> Правильный ответ: <b>${escHtml(q.correct)}</b><br>Повтор сегодня.`;
+      document.getElementById('studyFeedback').style.display = 'block';
+    });
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('studyNextBtn').addEventListener('click', () => {
+  studyIndex++;
+  renderStudyQuestion();
+});
+
+// ============================================================
+//  EXPORT / IMPORT
+// ============================================================
+function exportData() {
+  const payload = JSON.stringify(allQuestions, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `iga_backup_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Экспортировано ' + allQuestions.length + ' вопросов');
+}
+
+function importFromFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (Array.isArray(data)) {
+        allQuestions = data;
+        allQuestions.forEach(q => {
+          if (!q.nextReview) q.nextReview = null;
+          if (!q.correctStreak) q.correctStreak = 0;
+        });
+        saveData();
+        updateStats();
+        showToast(`✅ Импортировано ${allQuestions.length} вопросов`);
+      } else throw new Error();
+    } catch { showToast('❌ Ошибка: неверный формат файла'); }
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+//  RESET
+// ============================================================
+function resetAll() {
+  openModal(
+    'Сбросить прогресс?',
+    'Это удалит ВСЕ вопросы и весь прогресс обучения. Действие нельзя отменить.',
+    () => {
+      allQuestions = [];
+      saveData();
+      updateStats();
+      showToast('🗑 База очищена');
+    }
+  );
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+let modalCallback = null;
+function openModal(title, body, cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent = body;
+  modalCallback = cb;
+  document.getElementById('confirmModal').classList.add('open');
+}
+document.getElementById('modalCancelBtn').addEventListener('click', () => {
+  document.getElementById('confirmModal').classList.remove('open');
+});
+document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+  document.getElementById('confirmModal').classList.remove('open');
+  if (modalCallback) modalCallback();
+});
+
+// ============================================================
+//  TOAST
+// ============================================================
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ============================================================
+//  SCREEN SWITCHING
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+//  EVENT LISTENERS
+// ============================================================
+// Exam
+document.getElementById('startExamBtn').addEventListener('click', startExam);
+document.getElementById('exitExamBtn').addEventListener('click', () => {
+  openModal('Выйти из экзамена?', 'Прогресс этого экзамена будет потерян.', exitExam);
+});
+document.getElementById('finishExamBtn').addEventListener('click', () => {
+  const answered = examAnswers.filter(a => a.selected !== null).length;
+  const unanswered = examQuestions.length - answered;
+  if (unanswered > 0) {
+    openModal('Завершить экзамен?', `Вы ответили на ${answered} из ${examQuestions.length} вопросов. Пропущено: ${unanswered}. Завершить?`, finishExam);
+  } else {
+    finishExam();
+  }
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (examCurrentIndex > 0) { examCurrentIndex--; renderExamQuestion(); renderCircles(); }
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (examCurrentIndex < examQuestions.length - 1) { examCurrentIndex++; renderExamQuestion(); renderCircles(); }
+});
+
+// Results
+document.getElementById('closeResultsBtn').addEventListener('click', () => showScreen('mainScreen'));
+document.getElementById('backToMainBtn').addEventListener('click', () => showScreen('mainScreen'));
+document.getElementById('newExamBtn').addEventListener('click', () => { showScreen('mainScreen'); startExam(); });
+
+document.getElementById('filterAll').addEventListener('click', function() {
+  renderResultsList('all');
+  this.className = 'btn-primary';
+  document.getElementById('filterErrors').className = 'btn-gray';
+  document.getElementById('filterCorrect').className = 'btn-gray';
+});
+document.getElementById('filterErrors').addEventListener('click', function() {
+  renderResultsList('errors');
+  this.className = 'btn-danger';
+  document.getElementById('filterAll').className = 'btn-gray';
+  document.getElementById('filterCorrect').className = 'btn-gray';
+});
+document.getElementById('filterCorrect').addEventListener('click', function() {
+  renderResultsList('correct');
+  this.className = 'btn-success';
+  document.getElementById('filterAll').className = 'btn-gray';
+  document.getElementById('filterErrors').className = 'btn-gray';
+});
+
+// Import
+document.getElementById('importTextBtn').addEventListener('click', () => {
+  const raw = document.getElementById('questionInput').value.trim();
+  if (!raw) { showToast('⚠️ Вставьте вопросы в поле ввода'); return; }
+  importQuestions(raw);
+});
+
+// Export / Import file
+document.getElementById('exportBtn').addEventListener('click', exportData);
+document.getElementById('importFileBtn').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'application/json';
+  inp.onchange = e => { if (e.target.files[0]) importFromFile(e.target.files[0]); };
+  inp.click();
+});
+
+// Reset
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+// Study
+document.getElementById('startStudyTodayBtn').addEventListener('click', startStudyToday);
+document.getElementById('startStudyRangeBtn').addEventListener('click', startStudyRange);
+document.getElementById('exitStudyBtn').addEventListener('click', () => { updateStats(); showScreen('mainScreen'); });
+
+// ── detail modal wiring ──
+document.getElementById('dmClose').addEventListener('click', () => {
+  document.getElementById('detailModal').classList.remove('open');
+});
+document.getElementById('dmPrev').addEventListener('click', () => {
+  if (_detailPos > 0) { _detailPos--; renderDetailModal(); }
+});
+document.getElementById('dmNext').addEventListener('click', () => {
+  if (_detailPos < _filteredIdx.length - 1) { _detailPos++; renderDetailModal(); }
+});
+
+// ============================================================
+//  INIT
+// ============================================================
+loadData();
+</script>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box" style="max-width:620px;max-height:90vh;overflow-y:auto;padding:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <span style="font-weight:700;font-size:0.95rem;" id="dmNum">Вопрос</span>
+      <button class="btn-gray" id="dmClose" style="padding:5px 12px;">✕</button>
+    </div>
+    <div id="dmText" style="font-size:0.95rem;line-height:1.6;margin-bottom:14px;color:var(--text);"></div>
+    <div id="dmOptions" class="options-list"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:8px;">
+      <button class="btn-gray" id="dmPrev">◀ Пред</button>
+      <span style="font-size:0.8rem;color:var(--text-secondary);" id="dmCounter">1 / 1</span>
+      <button class="btn-gray" id="dmNext">След ▶</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
